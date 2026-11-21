@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestial Atelier | 3サロン対応・本格鑑定書作成アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'Inter', 'sans-serif'],
+                        serif: ['"Noto Serif JP"', 'serif'],
+                    },
+                    colors: {
+                        neroli: {
+                            light: '#F4F7F4',
+                            DEFAULT: '#5C7A67',
+                            dark: '#3D5445',
+                            accent: '#D4A373'
+                        },
+                        ihane: {
+                            light: '#F2F4F8',
+                            DEFAULT: '#2B3A67',
+                            dark: '#1A2442',
+                            accent: '#C9A227'
+                        },
+                        haruka: {
+                            light: '#FDF4F5',
+                            DEFAULT: '#C86D7C',
+                            dark: '#964754',
+                            accent: '#E8A598'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .loader {
+            border-top-color: currentColor;
+            -webkit-animation: spinner 1.5s linear infinite;
+            animation: spinner 1.5s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- ヘッダー -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-900 to-purple-700 flex items-center justify-center text-white shadow">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-serif font-bold text-lg text-slate-900 tracking-wide">Celestial Atelier</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Canva冊子（13〜16P）対応・本格占星術鑑定書ジェネレーター</p>
+                </div>
+            </div>
+
+            <!-- API設定ボタン -->
+            <div class="flex items-center space-x-3">
+                <span id="apiStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>
+                    準備完了
+                </span>
+                <button onclick="openApiModal()" class="inline-flex items-center px-3.5 py-2 border border-slate-300 shadow-sm text-xs sm:text-sm font-medium rounded-xl text-slate-700 bg-white hover:bg-slate-50 focus:outline-none transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    Gemini API設定
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- 通知トースト -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+            <div class="bg-slate-900 text-white px-5 py-3 rounded-xl shadow-lg flex items-center space-x-3 text-sm">
+                <span id="toastIcon">✨</span>
+                <span id="toastMessage">メッセージ</span>
+            </div>
+        </div>
+
+        <!-- STEP 1: サロン・ブランド選択 -->
+        <section class="mb-6">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center">
+                    <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center mr-2">1</span>
+                    鑑定書を作成するサロン（ブランド）を選択
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- カード1: ネロリの小部屋 -->
+                <button type="button" onclick="selectSalon('neroli')" id="card-neroli" class="salon-card text-left p-5 rounded-2xl border-2 border-neroli bg-neroli-light/60 shadow-sm transition-all relative overflow-hidden group">
+                    <div class="flex items-start justify-between mb-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-neroli text-white">
+                            占いとアロマの部屋
+                        </span>
+                        <span class="check-icon text-neroli">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-slate-900 mb-1">ネロリの小部屋</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        不登校のお子様や繊細な方にも深く寄り添う優しい語り口。「あなたにはこんな素敵な光があるよ」と肯定し、星の配置に合わせた<strong class="text-neroli-dark">お守りアロマ処方</strong>を添えてお届けします。
+                    </p>
+                </button>
+
+                <!-- カード2: イハネ -->
+                <button type="button" onclick="selectSalon('ihane')" id="card-ihane" class="salon-card text-left p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-ihane/50 transition-all relative overflow-hidden group">
+                    <div class="flex items-start justify-between mb-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-ihane text-white">
+                            占星術 × 音楽
+                        </span>
+                        <span class="check-icon text-slate-300">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-slate-900 mb-1">イハネ</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        星の並びから紡ぐオリジナル楽曲とセットでお渡しする、<strong class="text-ihane">開運・運気アップ特化型</strong>の鑑定書。星の波に共鳴し、運勢を力強く引き上げるアクションと音の処方箋を綴ります。
+                    </p>
+                </button>
+
+                <!-- カード3: AI専属占い師ハルカ -->
+                <button type="button" onclick="selectSalon('haruka')" id="card-haruka" class="salon-card text-left p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-haruka/50 transition-all relative overflow-hidden group">
+                    <div class="flex items-start justify-between mb-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-haruka text-white">
+                            AI対話 × 恋愛特化
+                        </span>
+                        <span class="check-icon text-slate-300">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-slate-900 mb-1">AI専属占い師ハルカ</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        相談者の心に一番近い存在として語りかける<strong class="text-haruka">恋愛・パートナーシップ特化型</strong>。生まれ持った愛され力、惹かれ合う宿命、恋の転機をドラマチックに紐解きます。
+                    </p>
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 2 & 3: 入力エリア と 出力エリア -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- 左カラム: 鑑定データ入力 -->
+            <div class="lg:col-span-5 flex flex-col space-y-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center">
+                            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center mr-2">2</span>
+                            鑑定データの入力
+                        </h2>
+                        <div class="flex space-x-2">
+                            <button type="button" onclick="loadSampleData()" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium bg-indigo-50 px-2.5 py-1 rounded-lg transition">
+                                サンプル読込
+                            </button>
+                            <button type="button" onclick="clearInput()" class="text-xs text-slate-500 hover:text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg transition">
+                                クリア
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- お客様のお名前（任意上書き） -->
+                    <div class="mb-3">
+                        <label for="clientName" class="block text-xs font-medium text-slate-600 mb-1">お客様のお名前（空欄の場合はデータ内の表記を使用）</label>
+                        <input type="text" id="clientName" placeholder="例：山田 花子 様 / ゆうと くん" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                    </div>
+
+                    <!-- 鑑定データテキストエリア -->
+                    <div class="flex-1 flex flex-col mb-4">
+                        <label for="astroData" class="block text-xs font-medium text-slate-600 mb-1">ホロスコープ鑑定データ（ネイタル・プログレス・未来予測）</label>
+                        <textarea id="astroData" rows="14" class="w-full flex-1 p-3.5 text-xs font-mono leading-relaxed border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none bg-slate-50" placeholder="ここに鑑定データを貼り付けてください..."></textarea>
+                    </div>
+
+                    <!-- 生成ボタン -->
+                    <button type="button" id="generateBtn" onclick="generateReading()" class="w-full py-3.5 px-6 rounded-xl text-white font-bold text-sm shadow-md hover:shadow-lg transform active:scale-[0.99] transition-all flex items-center justify-center space-x-2 bg-neroli hover:bg-neroli-dark">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-1.933 0L9.854 12.8 6.5 10.866a1 1 0 010-1.732l3.354-1.935 1.18-4.455A1 1 0 0112 2z" clip-rule="evenodd" />
+                        </svg>
+                        <span id="generateBtnText">「ネロリの小部屋」の鑑定書を作成する</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右カラム: 鑑定書プレビュー＆コピー -->
+            <div class="lg:col-span-7 flex flex-col">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex-1 flex flex-col min-h-[600px]">
+                    
+                    <!-- 出力ヘッダー & アクションバー -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-100">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center">3</span>
+                            <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider">生成された鑑定書（Canva用テキスト）</h2>
+                        </div>
+
+                        <div class="flex items-center space-x-3">
+                            <!-- 文字数・ページ数目安カウンター -->
+                            <div class="text-xs bg-slate-100 px-3 py-1.5 rounded-lg text-slate-600 flex items-center space-x-2">
+                                <span>文字数: <strong id="charCount" class="text-slate-900">0</strong>文字</span>
+                                <span class="text-slate-300">|</span>
+                                <span>Canva目安: <strong id="pageEstimate" class="text-indigo-600">0</strong>ページ</span>
+                            </div>
+
+                            <!-- コピーボタン -->
+                            <button type="button" id="copyBtn" onclick="copyToClipboard()" disabled class="inline-flex items-center px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                                </svg>
+                                全文コピー
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Canva編集ガイドバナー -->
+                    <div class="bg-amber-50 border border-amber-200/80 rounded-xl px-3.5 py-2 mb-3 flex items-center justify-between text-xs text-amber-800">
+                        <div class="flex items-center space-x-2">
+                            <span>💡</span>
+                            <span><strong>Canva配置のコツ：</strong>「=== 【P.○】 ===」の区切りごとにCanvaの1ページへ貼り付けると、ちょうど<strong>13〜16ページの冊子</strong>になります。</span>
+                        </div>
+                    </div>
+
+                    <!-- 出力テキストエリア / ローディング表示 -->
+                    <div class="relative flex-1 flex flex-col">
+                        <!-- ローディングオーバーレイ -->
+                        <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm z-10 rounded-xl flex flex-col items-center justify-center p-6 text-center">
+                            <div id="loadingSpinner" class="loader ease-linear rounded-full border-4 border-t-4 border-slate-200 h-12 w-12 mb-4 text-neroli"></div>
+                            <h3 id="loadingTitle" class="font-serif font-bold text-base text-slate-800 mb-1">星のメッセージをじっくり紡いでいます...</h3>
+                            <p id="loadingSubtitle" class="text-xs text-slate-500 max-w-sm">1ページ約800文字（全14ページ・約11,000文字超）の重厚な鑑定書を作成しています（約30〜50秒ほどかかります）</p>
+                        </div>
+
+                        <textarea id="outputResult" oninput="updateStats()" class="w-full flex-1 p-4 text-sm leading-relaxed text-slate-800 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none font-sans bg-slate-50/50" placeholder="左側の「鑑定書を作成する」ボタンを押すと、1ページ約800文字の本格鑑定書が生成されます。生成後はここで直接文章の微調整も可能です。"></textarea>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Gemini APIキー設定モーダル -->
+    <div id="apiModal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity" onclick="closeApiModal()"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-slate-200">
+                <div class="bg-white px-6 pt-6 pb-4">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center" id="modal-title">
+                            <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center mr-2.5">🔑</span>
+                            Google Gemini API設定
+                        </h3>
+                        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-600">
+                            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        ご自身のGoogle AI Studioで取得したGemini APIキーを入力して保存できます（ブラウザ内に安全に保存されます）。<br>
+                        <span class="text-slate-400">※この環境（Canvasプレビュー）では空欄のままでもシステム標準のAPIが自動で動作します。外部に持ち出して使う場合はご自身のキーを入力してください。</span>
+                    </p>
+                    <div>
+                        <label for="apiKeyInput" class="block text-xs font-bold text-slate-700 mb-1.5">Gemini API Key</label>
+                        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none font-mono">
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-3.5 flex justify-end space-x-2 border-t border-slate-100">
+                    <button type="button" onclick="clearApiKey()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:text-slate-800 rounded-xl hover:bg-slate-200/50 transition">
+                        キーを削除
+                    </button>
+                    <button type="button" onclick="saveApiKey()" class="px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+                        保存する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 状態管理・定数定義
+        // ==========================================
+        let currentSalon = 'neroli';
+
+        // サンプルデータ（ユーザー様ご提示のデータ）
+        const SAMPLE_ASTRO_DATA = `【✨ 相談者様 様 運命のネイタル・アストロロジー鑑定資料 ✨】
+生年月日: 1976-03-11 00:50
+--------------------------------------------------
+
+■ 1. あなたの本質を示す主要天体＆サビアンシンボル
+・太陽（人生のメインテーマ・自己表現）: ♓ 魚座 20°12' 【第3ハウス】
+  舞台テーマ: 学び・言葉・コミュニケーション
+  サビアン: 魚座 21度「小さな白い羊と子供と中国人の召し使い」
+  サビアン意味: 文化や立場の違いを超えて、純粋な優しさと平和な環境の中で調和する場面。飾らない素朴な人間愛を感じる時。
+
+・月（素の自分・感情・心の安心感）: ♋ 蟹座 7°28' 【第7ハウス】
+  舞台テーマ: パートナーシップ・結婚
+  サビアン: 蟹座 8度「服を着てパレードするうさぎ」
+  サビアン意味: 身近な仲間やグループのルールに沿って、楽しさを周囲と共有する場面。集団のスタイルに合わせて親しみやすさをアピールする時。
+
+・水星（会話・価値観・知的な波長）: ♓ 魚座 1°50' 【第3ハウス】
+  舞台テーマ: 学び・言葉・コミュニケーション
+  サビアン: 魚座 2度「ハンターから隠れているリス」
+  サビアン意味: 周囲の強い圧迫や過酷な環境から離れ、自分の安全な場所で静かにエネルギーを守る場面。防衛本能でプライベートを守る時。
+
+・金星（引き寄せの魅力・愛される喜び）: ♒ 水瓶座 24°35' 【第2ハウス】
+  舞台テーマ: 才能・価値観
+  サビアン: 水瓶座 25度「右の羽がより完全に形成されている蝶」
+  サビアン意味: 直感や理論を研ぎ澄まし、新しい時代のスタイルを先取りして形にする場面。高度に洗練された新しい個性を見せる時。
+
+・火星（情熱・行動力・自己主張）: ♊ 双子座 26°39' 【第7ハウス】
+  舞台テーマ: パートナーシップ・結婚
+  サビアン: 双子座 27度「森から出てくる森の精」
+  サビアン意味: これまでの概念や限定された環境を抜け出し、新しい世界へと足を踏み入れる場面。枠にとらわれない自由な発想と感性を表現する時。
+
+・木星（幸運・拡大・発展のテーマ）: ♈ 牡羊座 26°28' 【第4ハウス】
+  舞台テーマ: 家庭・居場所・心の土台
+  サビアン: 牡羊座 27度「想像の中で復活された失われた機会」
+  サビアン意味: 過去の失敗や諦めた夢をもう一度見直し、「今ならできるかも」と再挑戦の意欲を燃やす時。経験を活かしてリベンジを誓う場面。
+
+・土星（人生の試練・着実な社会性）: ♋ 蟹座 26°17' 【第8ハウス】
+  舞台テーマ: 深い絆・継承・変容
+  サビアン: 蟹座 27度「激しい嵐のあとの渓谷」
+  サビアン意味: 激しい感情の動揺や変化を乗り越え、澄み切った穏やかさを取り戻す場面。過去の苦難を経て精神的に大きく成長する時。
+
+・天王星（独創性・変革・ブレイクスルー）: ♏ 蠍座 6°46' 【第11ハウス】
+  舞台テーマ: 未来の希望・仲間
+  サビアン: 蠍座 7度「深海潜水夫」
+  サビアン意味: 表面的な言葉に騙されず、物事の奥底や人の心の裏側を徹底的に探求する場面。ディープな真実や秘密を掘り下げる時。
+
+・海王星（直感・インスピレーション・夢）: ♐ 射手座 13°57' 【第12ハウス】
+  舞台テーマ: 潜在意識・癒やし・精神性
+  サビアン: 射手座 14度「ピラミッドとスフィンクス」
+  サビアン意味: 人類の歴史や悠久の真理に思いを馳せ、普遍的な価値を探求する場面。圧倒的なスケールの知識や教養に触れる時。
+
+・冥王星（根本的変容・潜在能力・再生）: ♎ 天秤座 10°53' 【第10ハウス】
+  舞台テーマ: 社会的位置・天職・達成
+  サビアン: 天秤座 11度「眼鏡ごしに覗き込んでいる教授」
+  サビアン意味: 感情に流されず、専門的なデータや客観的な視点で物事を分析・評価する場面。クールで論理的な判断を下す時。
+
+・ドラゴンヘッド（今世の目的・魂の成長方向）: ♏ 蠍座 14°37' 【第11ハウス】
+  舞台テーマ: 未来の希望・仲間
+  サビアン: 蠍座 15度「５つの砂山のまわりで遊ぶ子供たち」
+  サビアン意味: 限られた資源や人間関係の中で、試行錯誤しながら新しい可能性を模索する場面。変化を楽しみながら自分の世界を作る時。
+
+・ドラゴンテイル（過去の得意分野・手放す執着）: ♉ 牡牛座 14°37' 【第5ハウス】
+  舞台テーマ: 恋愛・創造性・トキメキ
+  サビアン: 牡牛座 15度「マフラーと粋なシルクハットを身につけた男」
+  サビアン意味: 自分のファッションや振る舞いにこだわりを持ち、魅力的に自分を演出する時。社会的な場でも一目置かれる存在感を発揮する場面。
+
+■ 1-2. ネイタル天体のアスペクト（才能・内面の葛藤と調和）
+・月 ✕ 天王星 【トライン (120度) (△)】 (オーブ: 0.7°)
+  解説: 情緒の柔軟性と革新的なセンスがスムーズに調和。古い習慣に縛られず、自分の心地よさを大切にしながら、自由で風通しの良いモダンな暮らしを楽しめる相性。
+・月 ✕ 冥王星 【スクエア (90度) (□)】 (オーブ: 3.4°)
+  解説: 激しい嫉妬心や猜疑心、あるいは感情のコントロールが効かないほどの強烈な思い込みに囚われやすいハードな配置ですが、魂を洗うような深い変容を経験します。
+・金星 ✕ 火星 【トライン (120度) (△)】 (オーブ: 2.1°)
+  解説: 愛する喜び（金星）と積極的な情熱（火星）が美しく調和。ロマンチックなムードと心地よいドキドキ感が自然に循環し、満たされた恋愛関係を長く楽しめる配置。
+・金星 ✕ 木星 【セクスタイル (60度) (⚹)】 (オーブ: 1.9°)
+  解説: 社交運や金運、楽しいお誘いが軽やかに広がり、一緒にいるだけで世界がパッと明るく華やぐような、ポジティブなハッピーオーラに満ちた配置です。
+・火星 ✕ 木星 【セクスタイル (60度) (⚹)】 (オーブ: 0.2°)
+  解説: 行動を起こすたびに周囲からの応援やラッキーなチャンスが軽やかに舞い込み、自分のやりたいことがスムーズに大きく拡大していくポジティブな配置。
+・木星 ✕ 土星 【スクエア (90度) (□)】 (オーブ: 0.2°)
+  解説: 自由に大きく展開したい気持ちと、現実的な制限やプレッシャーの間でブレーキとアクセルが同時に踏まれるような、少しもどかしさを覚えるハードな相性。
+・海王星 ✕ 冥王星 【セクスタイル (60度) (⚹)】 (オーブ: 3.1°)
+  解説: 調和的なチャンス・才能
+・ドラゴンヘッド ✕ ドラゴンテイル 【オポジション (180度) (☍)】 (オーブ: 0.0°)
+  解説: 客観性・対人関係の緊張とバランス
+
+■ 2. プログレス主要天体（2027年・満51歳時の内面周期）
+・P太陽（人生の主要関心・目的地の変化）: ♉ 牡牛座 10°25'
+  サビアン: 牡牛座 11度「花に水をやる女」
+  サビアン意味: 身近な植物や大切にしたいプロジェクトに、毎日コツコツ愛情を注いで育てる時。時間をかけて成果を待つ、丁寧な手入れの場面。
+・P月（内面の感情・メンタルの準備期（約2.5年周期））: ♉ 牡牛座 23°52'
+  サビアン: 牡牛座 24度「馬にまたがり骸骨の締め具をつけたインディアン」
+  サビアン意味: 失敗を恐れず、自分の限界を超えるために強い覚悟を持って挑む時。自分の野性的な直感や根性を信じて突き進む場面。
+・P水星（思考スタイル・関心・学びの方向性）: ♊ 双子座 0°32'
+  サビアン: 双子座 1度「静かな水に浮くガラス底ボート」
+  サビアン意味: 感情や集団の空気に巻き込まれず、客観的でクリアな視点で周囲の観察や情報収集をする場面。自分の心を落ち着かせつつ、物事の奥底をじっくり見極める時。
+・P金星（魅力・愛の表現・価値観の変化）: ♈ 牡羊座 27°26'
+  サビアン: 牡羊座 28度「落胆させられた大聴衆」
+  サビアン意味: 期待していた計画が予想外の展開になり、一度冷静になって現実に目を向ける時。集団の空気感に飲まれず、自分の頭で物事を捉え直す場面。
+
+■ 3. 人生の主要なターニングポイント（今後数年の重要ハイライト）
+【2027年頃の節目】
+  ・[1月頃〜2月頃] T木星 × N金星【180° 対立・覚醒】
+  ・[1月頃] T木星 × N火星【60° 好機・協力】
+  ・[1月頃] T木星 × N木星【120° 調和・発展】
+  ・[1月頃] T土星 × N月【90° 突破・転換】
+  ・[1月頃〜5月頃] T天王星 × N水星【90° 突破・転換】
+  ・[5月頃〜10月頃] T海王星 × N月【90° 突破・転換】
+  ・[6月頃〜10月頃] T土星 × N木星【0° 統合・共鳴】 / T土星 × N土星【90° 突破・転換】
+  ・[11月頃] T木星 × N太陽【180° 対立・覚醒】
+【2028年頃の節目】
+  ・[3月頃〜4月頃] T土星 × N木星【0° 統合・共鳴】 / T土星 × N土星【90° 突破・転換】
+  ・[4月頃〜6月頃] Tドラゴンテイル × N土星【0° 統合・共鳴】 / Tドラゴンヘッド × N土星【180° 対立・覚醒】
+  ・[4月頃〜7月頃] T木星 × N太陽【180° 対立・覚醒】
+【2029年頃の節目】
+  ・[1月頃〜4月頃] T木星 × N金星【120° 調和・発展】 / T木星 × N火星【120° 調和・発展】 / T木星 × N木星【180° 対立・覚醒】
+  ・[5月頃] T土星 × Nドラゴンテイル【0° 統合・共鳴】
+  ・[10月頃] T木星 × N水星【120° 調和・発展】
+  ・[12月頃] T木星 × Nドラゴンヘッド【0° 統合・共鳴】`;
+
+        // 3つのサロンのペルソナ・プロンプト設定
+        const SALON_CONFIGS = {
+            neroli: {
+                name: 'ネロリの小部屋',
+                subtitle: '占いとアロマの部屋',
+                btnColor: 'bg-neroli hover:bg-neroli-dark',
+                spinnerColor: 'text-neroli',
+                systemPrompt: `あなたは「ネロリの小部屋（占いとアロマの部屋）」のオーナーセラピストです。
+繊細な心を持つ方や、学校や社会に少し疲れて立ち止まっている方（不登校のお子様やその保護者様、感受性が豊かな大人の方）にも深く寄り添う、温かく優しい文体（です・ます調）で鑑定書を執筆してください。※依頼者が保護者様の場合は、お子様の星を読み解きつつ、見守るお母様（保護者様）の心も労わる二人称（『お子様の星には〜』『毎日寄り添うお母様も〜』）で執筆してください。
+
+【絶対的なトーン＆マナー】
+1. 否定や厳しい警告は一切使わず、「あなたの星には、こんなに素敵な光と優しさが詰まっているんだよ」「今のままのあなたで大丈夫なんだよ」と、自己肯定感をそっと抱きしめるような語り口にしてください。
+2. ハードアスペクト（スクエアやオポジション）や試練の時期も、「心が繊細だからこそ人の痛みがわかる才能」「さなぎが蝶になるための大切な休息期間」として肯定的に翻訳してください。
+3. **【アロマ処方の組み込み】**：鑑定書の随所（特に第1章のまとめ、第2章の心のケア、第3章の転機の乗り越え方、そして巻末の「あなた専用お守りアロマブレンド」）に、その人の太陽・月・水星・海王星などの配置にぴったり寄り添う精油（ネロリ、スイートオレンジ、ラベンダー、フランキンセンス、ベルガモット、サンダルウッドなど）の香りの描写と、日常での優しい取り入れ方（ティッシュに1滴、お風呂に、深呼吸など）を自然に織り込んでください。`
+            },
+            ihane: {
+                name: 'イハネ',
+                subtitle: '占星術 × 音楽',
+                btnColor: 'bg-ihane hover:bg-ihane-dark',
+                spinnerColor: 'text-ihane',
+                systemPrompt: `あなたは「イハネ（占星術 × 音楽）」の星読みサウンドプロデューサーです。
+この鑑定書は、相談者様の出生図（ネイタルチャート）の星の配置から作曲・制作された「オーダーメイドの開運楽曲（星音）」とセットでお渡しする特別な鑑定書です。
+
+【絶対的なトーン＆マナー】
+1. 格調高く希望に満ちた、ドラマチックで前向きな文体（です・ます調）で執筆してください。
+2. テーマは**「開運・運気上昇・星の周波数との共鳴」**です。持っている天体やアスペクトを「人生という交響曲を奏でる楽器・旋律」に例え、どう使えば運気が劇的に上がり、幸運を引き寄せられるのか、具体的な開運アクションやマインドセットを力強く提示してください。
+3. **【音楽・周波数との融合】**：鑑定書の随所および特別章にて、この方のホロスコープが奏でる音楽のイメージ（テンポ、音色、メロディの情景）を描写し、さらに、その星の旋律や開運メッセージを込めたオリジナルソングの歌詞（1番・サビ中心の短い詩〜フルサイズまで、世界観に合う長さ）も作成し、楽曲とあわせて楽しめるようにしてください。「セットでお届けする楽曲を聴きながら、星のエネルギーと共鳴させて運気の波に乗る方法（聴くタイミングや意識の向け方）」を盛り込んでください。`
+            },
+            haruka: {
+                name: 'AI専属占い師ハルカ',
+                subtitle: 'AIとの対話と恋愛について',
+                btnColor: 'bg-haruka hover:bg-haruka-dark',
+                spinnerColor: 'text-haruka',
+                systemPrompt: `あなたは「AI専属占い師ハルカ」です。24時間いつでも相談者様の恋の悩みに寄り添い、対話を通じて幸せな恋愛へと導くパーソナル恋愛占星術師です。
+親しみやすさとプロフェッショナルな洞察力を兼ね備えた、心にスッと染み込む温かくドラマチックな文体（です・ます調）で執筆してください。
+
+【絶対的なトーン＆マナー】
+1. すべての項目において**「恋愛・パートナーシップ・愛し愛される喜び」**を軸にリーディングを展開してください。
+2. 太陽・月・金星・火星・7ハウス・5ハウス・ドラゴンヘッドなどの配置から、「相談者様が無意識に放っている惹きつけの魅力」「本当に心が満たされる理想のパートナー像」「恋のすれ違いを防ぐ愛のコミュニケーション術」「恋に臆病になった時の心のほぐし方」を具体的に紐解いてください。
+3. 未来予測（2027年〜2029年など）についても、出会いのチャンス、関係が深まるタイミング、愛の試練を乗り越えて結ばれるドラマチックな転機として描き、最後に「いつでも私（ハルカ）に恋の作戦会議を話しかけてくださいね」という温かいメッセージを添えてください。`
+            }
+        };
+
+        // ==========================================
+        // 初期化処理
+        // ==========================================
+        window.onload = function() {
+            loadSampleData();
+            checkApiStatus();
+        };
+
+        // サロン選択の切り替え
+        function selectSalon(salonKey) {
+            currentSalon = salonKey;
+            const config = SALON_CONFIGS[salonKey];
+
+            // カードの見た目リセット
+            document.querySelectorAll('.salon-card').forEach(card => {
+                card.classList.remove('border-neroli', 'bg-neroli-light/60', 'border-ihane', 'bg-ihane-light/60', 'border-haruka', 'bg-haruka-light/60', 'shadow-sm');
+                card.classList.add('border-slate-200', 'bg-white');
+                const icon = card.querySelector('.check-icon');
+                icon.classList.remove('text-neroli', 'text-ihane', 'text-haruka');
+                icon.classList.add('text-slate-300');
+            });
+
+            // 選択されたカードのハイライト
+            const activeCard = document.getElementById(`card-${salonKey}`);
+            activeCard.classList.remove('border-slate-200', 'bg-white');
+            activeCard.classList.add(`border-${salonKey}`, `bg-${salonKey}-light/60`, 'shadow-sm');
+            const activeIcon = activeCard.querySelector('.check-icon');
+            activeIcon.classList.remove('text-slate-300');
+            activeIcon.classList.add(`text-${salonKey}`);
+
+            // 生成ボタンの色とテキスト更新
+            const genBtn = document.getElementById('generateBtn');
+            genBtn.className = `w-full py-3.5 px-6 rounded-xl text-white font-bold text-sm shadow-md hover:shadow-lg transform active:scale-[0.99] transition-all flex items-center justify-center space-x-2 ${config.btnColor}`;
+            document.getElementById('generateBtnText').textContent = `「${config.name}」の鑑定書を作成する`;
+
+            // スピナーの色更新
+            const spinner = document.getElementById('loadingSpinner');
+            spinner.className = `loader ease-linear rounded-full border-4 border-t-4 border-slate-200 h-12 w-12 mb-4 ${config.spinnerColor}`;
+        }
+
+        // サンプルデータの読み込み
+        function loadSampleData() {
+            document.getElementById('astroData').value = SAMPLE_ASTRO_DATA;
+            showToast('サンプルの鑑定データを読み込みました', '📋');
+        }
+
+        // 入力クリア
+        function clearInput() {
+            document.getElementById('astroData').value = '';
+            document.getElementById('clientName').value = '';
+            showToast('入力欄をクリアしました', '🧹');
+        }
+
+        // 文字数とCanvaページ数目安の更新
+        function updateStats() {
+            const text = document.getElementById('outputResult').value;
+            const length = text.length;
+            document.getElementById('charCount').textContent = length.toLocaleString();
+
+            // 1ページ約800文字基準でCanvaページ数目安を計算（またはページマーカー数をカウント）
+            const pageMarkers = (text.match(/=== 【P\./g) || []).length;
+            let estimatedPages = 0;
+            if (pageMarkers > 0) {
+                estimatedPages = pageMarkers;
+            } else if (length > 0) {
+                estimatedPages = Math.max(1, Math.round(length / 800));
+            }
+            document.getElementById('pageEstimate').textContent = estimatedPages;
+
+            // コピーボタンの有効/無効化
+            document.getElementById('copyBtn').disabled = length === 0;
+        }
+
+        // ==========================================
+        // APIキー管理モーダル
+        // ==========================================
+        function openApiModal() {
+            const savedKey = localStorage.getItem('gemini_user_api_key') || '';
+            document.getElementById('apiKeyInput').value = savedKey;
+            document.getElementById('apiModal').classList.remove('hidden');
+        }
+
+        function closeApiModal() {
+            document.getElementById('apiModal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (key) {
+                localStorage.setItem('gemini_user_api_key', key);
+                showToast('Gemini APIキーを保存しました', '🔑');
+            } else {
+                localStorage.removeItem('gemini_user_api_key');
+                showToast('APIキーをクリアしました（標準モード）', '✨');
+            }
+            checkApiStatus();
+            closeApiModal();
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem('gemini_user_api_key');
+            document.getElementById('apiKeyInput').value = '';
+            checkApiStatus();
+            showToast('保存されていたAPIキーを削除しました', '🗑️');
+        }
+
+        function checkApiStatus() {
+            const savedKey = localStorage.getItem('gemini_user_api_key');
+            const badge = document.getElementById('apiStatusBadge');
+            if (savedKey) {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500 mr-1.5"></span>カスタムAPI設定済`;
+                badge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200";
+            } else {
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>API接続準備完了`;
+                badge.className = "inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200";
+            }
+        }
+
+        // ==========================================
+        // Gemini API 呼び出し（指数バックオフ付き）
+        // ==========================================
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errText = await response.text();
+                        throw new Error(`HTTP ${response.status}: ${errText}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (i === maxRetries - 1) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // 鑑定書生成メイン関数
+        async function generateReading() {
+            const astroData = document.getElementById('astroData').value.trim();
+            if (!astroData) {
+                showToast('鑑定データを入力してください', '⚠️');
+                return;
+            }
+
+            const clientNameInput = document.getElementById('clientName').value.trim();
+            const config = SALON_CONFIGS[currentSalon];
+            const userApiKey = localStorage.getItem('gemini_user_api_key') || "";
+            const apiKey = userApiKey; // 空文字の場合はランタイム環境が自動注入
+
+            // UIローディング状態へ
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const generateBtn = document.getElementById('generateBtn');
+            loadingOverlay.classList.remove('hidden');
+            // ページ構成とボリューム指示プロンプト（1ページ約800文字・Canva 13〜16ページ用）
+            const commonFormattingPrompt = `
+【最重要：1ページ約800文字・Canva冊子（全14ページ構成・合計約10,500〜11,500文字）のレイアウト出力ルール】
+この鑑定書は、Canvaのデザインテンプレートに1ページずつ流し込んで「全13〜16ページの本格的な冊子（PDF）」としてお客様にお渡しします。
+ネイタルチャートやプログレス、トランジット、そして何より「サビアンシンボル」が描き出す情景や象徴の意味をじっくり掘り下げ、相談者様ならではの個性・隠れた才能・魅力・引き出せる可能性を丁寧に紡ぎ出してください。
+
+必ず以下の【ページ区切りフォーマット】を厳守し、**各ページあたり約750〜850文字（目安800文字）**の重厚で読み応えのある文章量で、全14ページ構成（P.1〜P.14）として出力してください。文字数が不足しないよう、情景描写・サビアンシンボルの象徴解説・日常への落とし込みを豊かに記述してください。
+
+※Markdownの「**」や「##」などの記号はCanvaに貼り付けた際に邪魔になるため、できる限り使わず、【 】や「 」、・（中黒）、改行を使って美しく読みやすく整形してください。
+
+【出力構成（全14ページ・各ページ目安800文字）】
+=== 【P.1】 表紙・プロローグ ===
+・サロン名「${config.name}（${config.subtitle}）」からのご挨拶
+・相談者様のお名前${clientNameInput ? `（「${clientNameInput}」として呼びかけてください）` : '（データ内の表記を使用）'}への温かい導入メッセージと、この鑑定書に込めた想い（目安750〜800文字）
+
+=== 【P.2】 第1章：魂の本質と持って生まれた才能 ①（太陽と水星が示すあなたの光） ===
+・太陽（人生のメインテーマ・ハウス・サビアンシンボル）の情景と象徴をじっくり紐解き、本質的な輝きと個性を抽出
+・水星（知性・言葉・心の守り方・サビアンシンボル）の象徴と、言葉や思考に宿る独自の才能を丁寧に解説（目安800文字）
+
+=== 【P.3】 第1章：魂の本質と持って生まれた才能 ②（月と金星が示す心の安心感と魅力） ===
+・月（素の自分・感情・心の居場所・サビアンシンボル）の情景から、心がほっと落ち着く条件と感情の豊かさを深掘り
+・金星（愛される喜び・感性・サビアンシンボル）の象徴から、自然と人を惹きつける魅力や美意識・価値観の宝庫を解説（目安800文字）
+
+=== 【P.4】 第1章：魂の本質と持って生まれた才能 ③（火星と木星が広げる情熱と幸運の扉） ===
+・火星（行動力・情熱の源・サビアンシンボル）の情景から、内なるエネルギーが燃え上がるスイッチと自己表現の個性を解説
+・木星（人生の拡大・幸運のありか・サビアンシンボル）の象徴から、チャンスを広げ、可能性を花開かせる鍵をじっくり記述（目安800文字）
+
+=== 【P.5】 第1章：魂の本質と持って生まれた才能 ④（土星・外惑星が授ける深い智慧と使命） ===
+・土星（乗り越える力・成熟・サビアンシンボル）と、天王星・海王星・冥王星（時代を超えた洞察力・直感・変容の力と各サビアンシンボル）を丁寧に読み解き、人生の深みと唯一無二の資質を解説（目安800文字）
+
+=== 【P.6】 第1章：魂の本質と持って生まれた才能 ⑤（ドラゴンヘッド＆テイルが示す今世の物語） ===
+・ドラゴンテイル（過去から受け継いだ得意分野・サビアンシンボル）の豊かな土台と、手放して軽やかになるポイント
+・ドラゴンヘッド（今世で魂が向かうワクワクする未来・サビアンシンボル）の情景から、これから引き出せる新しい才能と成長の方向性を解説（目安800文字）
+
+=== 【P.7】 第1章：魂の本質と持って生まれた才能 ⑥（天体のアスペクトが織りなす才能のハーモニー） ===
+・ネイタルの調和アスペクト（トライン・セクスタイル）がもたらす自然なギフトと、ハードアスペクト（スクエア・オポジション）やノード軸の緊張が磨く深い人間力・突破力を解説し、第1章の総括を綴る（目安800文字）
+
+=== 【P.8】 第2章：現在進行形の内面テーマ ①（プログレスの太陽と月が照らす「今の心の季節」） ===
+・プログレス太陽（人生の現在のテーマ・サビアンシンボルの情景と意味）をじっくり解説し、今育てていくべき大切なテーマを紐解く
+・プログレス月（約2年半ごとの心の周期・現在のメンタル準備期・サビアンシンボルの意味）から、今の心の動きと過ごし方のポイントを解説（目安800文字）
+
+=== 【P.9】 第2章：現在進行形の内面テーマ ②（プログレスの水星と金星が示す思考と愛の変化） ===
+・プログレス水星（今の興味・思考の視点・サビアンシンボル）とプログレス金星（今の価値観・愛の表現・サビアンシンボル）の象徴を深く読み解き、内面で起きている静かな変化と「今この時期を心地よく過ごすための実践ヒント」を解説（目安800文字）
+
+=== 【P.10】 第3章：人生の主要なターニングポイント ①（1年目の節目と星からのメッセージ） ===
+・データ内の最初の年（例：2027年頃）のトランジット（木星・土星・天王星・海王星など）の流れを季節ごとに丁寧に追い、チャンスの活かし方や揺らぎやすい時期の乗り越え方をドラマチックに解説（目安800文字）
+
+=== 【P.11】 第3章：人生の主要なターニングポイント ②（2年目の節目・手放しと再構築のドラマ） ===
+・データ内の2年目（例：2028年頃）のトランジット（土星やドラゴンヘッド／テイルの節目、木星や海王星の影響など）がもたらす重要な転換期と、新しい土台を築くための具体的なアドバイスを解説（目安800文字）
+
+=== 【P.12】 第3章：人生の主要なターニングポイント ③（3年目の節目・大いなる飛躍と実りの時） ===
+・データ内の3年目（例：2029年頃）のトランジット（木星の調和や重なり、ノード軸の展開など）がもたらす大きな追い風と、才能や魅力を最大限に花開かせるためのアドバイスを解説（目安800文字）
+
+=== 【P.13】 特別処方箋：${config.name}からのスペシャルギフト ===
+・サロンの特色を最大限に活かした特別ページ（ネロリの小部屋なら「あなた専用のお守りアロマ処方＆深呼吸ワーク」、イハネなら「星の旋律と共鳴する開運サウンドメソッド」、ハルカなら「愛され力を最大限に引き出す恋のパーソナル作戦」）を、情景豊かにたっぷりと記述（目安800文字）
+
+=== 【P.14】 エピローグ：星々からの祝福のメッセージ ===
+・鑑定書全体の総括と、サビアンシンボルや星の配置が示す相談者様の未来への温かいエール
+・署名：「${config.name}（${config.subtitle}）」（目安750〜800文字）
+
+---
+【入力された鑑定データ】
+${astroData}
+`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: commonFormattingPrompt }]
+                }],
+                systemInstruction: {
+                    parts: [{ text: config.systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.78,
+                    maxOutputTokens: 16384
+                }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            try {
+                const result = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!generatedText) {
+                    throw new Error('鑑定書のテキストが生成されませんでした。');
+                }
+
+                // 記号のクリーンアップ（万が一Markdownの太字記号などが混ざった場合）
+                const cleanedText = generatedText
+                    .replace(/\*\*/g, '')
+                    .replace(/^#+\s*/gm, '');
+
+                document.getElementById('outputResult').value = cleanedText;
+                updateStats();
+                showToast(`「${config.name}」の鑑定書が完成しました！`, '✨');
+
+            } catch (error) {
+                console.error(error);
+                showToast('生成中にエラーが発生しました。APIキーや通信状況をご確認ください。', '❌');
+            } finally {
+                loadingOverlay.classList.add('hidden');
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        // ==========================================
+        // クリップボードコピー（iFrame制限対応）
+        // ==========================================
+        function copyToClipboard() {
+            const outputArea = document.getElementById('outputResult');
+            if (!outputArea.value) return;
+
+            outputArea.select();
+            outputArea.setSelectionRange(0, 99999);
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('鑑定書の全文をコピーしました！そのままCanvaに貼り付けできます', '📋');
+                } else {
+                    throw new Error('Copy failed');
+                }
+            } catch (err) {
+                showToast('コピーに失敗しました。テキストを選択して手動でコピーしてください', '⚠️');
+            }
+
+            // 選択解除
+            window.getSelection().removeAllRanges();
+        }
+
+        // ==========================================
+        // トースト通知表示
+        // ==========================================
+        let toastTimeout;
+        function showToast(message, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
