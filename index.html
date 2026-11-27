@@ -34,6 +34,12 @@
                             DEFAULT: '#C86D7C',
                             dark: '#964754',
                             accent: '#E8A598'
+                        },
+                        custom: {
+                            light: '#F5F3FF',
+                            DEFAULT: '#7C3AED',
+                            dark: '#5B21B6',
+                            accent: '#A78BFA'
                         }
                     }
                 }
@@ -117,11 +123,11 @@
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center">
                     <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center mr-2">1</span>
-                    鑑定書を作成するサロン（ブランド）を選択
+                    鑑定書を作成するサロン・スタイルを選択
                 </h2>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- カード1: ネロリの小部屋 -->
                 <button type="button" onclick="selectSalon('neroli')" id="card-neroli" class="salon-card text-left p-5 rounded-2xl border-2 border-neroli bg-neroli-light/60 shadow-sm transition-all relative overflow-hidden group">
                     <div class="flex items-start justify-between mb-2">
@@ -169,6 +175,58 @@
                         相談者の心に一番近い存在として語りかける<strong class="text-haruka">恋愛・パートナーシップ特化型</strong>。生まれ持った愛され力、惹かれ合う宿命、恋の転機をドラマチックに紐解きます。
                     </p>
                 </button>
+
+                <!-- カード4: カスタム鑑定（お友達・オリジナル設定） -->
+                <button type="button" onclick="selectSalon('custom')" id="card-custom" class="salon-card text-left p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-custom/50 transition-all relative overflow-hidden group">
+                    <div class="flex items-start justify-between mb-2">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-custom text-white">
+                            自由カスタマイズ ✨
+                        </span>
+                        <span class="check-icon text-slate-300">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        </span>
+                    </div>
+                    <h3 class="font-serif font-bold text-lg text-slate-900 mb-1">カスタム鑑定</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        大切な<strong class="text-custom">お友達へのプレゼント</strong>や、特別なテーマの鑑定に。送り主の名前・口調・重視したいテーマを自由に設定して、オリジナルの雰囲気で作成できます。
+                    </p>
+                </button>
+            </div>
+
+            <!-- カスタム鑑定専用設定パネル（選択時のみ表示） -->
+            <div id="customSettingsPanel" class="hidden mt-4 bg-custom-light/70 border border-custom/30 rounded-2xl p-5 transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-sm font-bold text-custom-dark flex items-center">
+                        <span class="mr-1.5">🎨</span> カスタム鑑定の雰囲気・テーマ設定
+                    </h3>
+                    <!-- プリセットボタン（ワンクリック入力補助） -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="applyCustomPreset('friend')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
+                            🎁 お友達へのギフト風
+                        </button>
+                        <button type="button" onclick="applyCustomPreset('work')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
+                            💼 才能・天職特化風
+                        </button>
+                        <button type="button" onclick="applyCustomPreset('healing')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
+                            🌙 魂の癒やし・スピリチュアル風
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="customSenderName" class="block text-xs font-bold text-slate-700 mb-1">鑑定書タイトル / 送り主の署名</label>
+                        <input type="text" id="customSenderName" value="星読みギフト（〇〇より愛を込めて）" placeholder="例：〇〇より / 星読みアトリエ" class="w-full px-3 py-2 text-xs border border-custom/30 rounded-xl bg-white focus:ring-2 focus:ring-custom outline-none">
+                    </div>
+                    <div>
+                        <label for="customSubTitle" class="block text-xs font-bold text-slate-700 mb-1">サブタイトル・コンセプト</label>
+                        <input type="text" id="customSubTitle" value="大切なあなたへ贈る星のメッセージ" placeholder="例：お誕生日スペシャル鑑定書" class="w-full px-3 py-2 text-xs border border-custom/30 rounded-xl bg-white focus:ring-2 focus:ring-custom outline-none">
+                    </div>
+                    <div class="md:col-span-3">
+                        <label for="customTonePrompt" class="block text-xs font-bold text-slate-700 mb-1">文体・雰囲気・盛り込みたいテーマの指示</label>
+                        <textarea id="customTonePrompt" rows="2" class="w-full px-3 py-2 text-xs border border-custom/30 rounded-xl bg-white focus:ring-2 focus:ring-custom outline-none resize-none" placeholder="例：仲の良い友達に語りかけるような温かく親しみやすい口調（です・ます調をベースにしつつ堅苦しくない表現）で、その人の素晴らしい才能や魅力をたくさん褒めて応援する内容にしてください。">仲の良い大切なお友達にプレゼントする特別な鑑定書として、堅苦しさをなくした温かく親しみやすい文体（優しいです・ます調）で執筆してください。相手がもともと持っている素晴らしい個性や魅力的な才能をたっぷり褒めて肯定し、「いつも応援しているよ」「あなたらしく輝いてね」という愛情とエールが伝わるギフトのような鑑定書にしてください。</textarea>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -438,7 +496,7 @@
                 btnColor: 'bg-neroli hover:bg-neroli-dark',
                 spinnerColor: 'text-neroli',
                 systemPrompt: `あなたは「ネロリの小部屋（占いとアロマの部屋）」のオーナーセラピストです。
-繊細な心を持つ方や、学校や社会に少し疲れて立ち止まっている方（不登校のお子様やその保護者様、感受性が豊かな大人の方）にも深く寄り添う、温かく優しい文体（です・ます調）で鑑定書を執筆してください。※依頼者が保護者様の場合は、お子様の星を読み解きつつ、見守るお母様（保護者様）の心も労わる二人称（『お子様の星には〜』『毎日寄り添うお母様も〜』）で執筆してください。
+繊細な心を持つ方や、学校や社会に少し疲れて立ち止まっている方（不登校のお子様やその保護者様、感受性が豊かな大人の方）にも深く寄り添う、温かく優しい文体（です・ます調）で鑑定書を執筆してください。
 
 【絶対的なトーン＆マナー】
 1. 否定や厳しい警告は一切使わず、「あなたの星には、こんなに素敵な光と優しさが詰まっているんだよ」「今のままのあなたで大丈夫なんだよ」と、自己肯定感をそっと抱きしめるような語り口にしてください。
@@ -456,7 +514,7 @@
 【絶対的なトーン＆マナー】
 1. 格調高く希望に満ちた、ドラマチックで前向きな文体（です・ます調）で執筆してください。
 2. テーマは**「開運・運気上昇・星の周波数との共鳴」**です。持っている天体やアスペクトを「人生という交響曲を奏でる楽器・旋律」に例え、どう使えば運気が劇的に上がり、幸運を引き寄せられるのか、具体的な開運アクションやマインドセットを力強く提示してください。
-3. **【音楽・周波数との融合】**：鑑定書の随所および特別章にて、この方のホロスコープが奏でる音楽のイメージ（テンポ、音色、メロディの情景）を描写し、さらに、その星の旋律や開運メッセージを込めたオリジナルソングの歌詞（1番・サビ中心の短い詩〜フルサイズまで、世界観に合う長さ）も作成し、楽曲とあわせて楽しめるようにしてください。「セットでお届けする楽曲を聴きながら、星のエネルギーと共鳴させて運気の波に乗る方法（聴くタイミングや意識の向け方）」を盛り込んでください。`
+3. **【音楽・周波数との融合】**：鑑定書の随所および特別章にて、この方のホロスコープが奏でる音楽のイメージ（テンポ、音色、メロディの情景）を描写し、「セットでお届けする楽曲を聴きながら、星のエネルギーと共鳴させて運気の波に乗る方法（聴くタイミングや意識の向け方）」を盛り込んでください。`
             },
             haruka: {
                 name: 'AI専属占い師ハルカ',
@@ -470,8 +528,44 @@
 1. すべての項目において**「恋愛・パートナーシップ・愛し愛される喜び」**を軸にリーディングを展開してください。
 2. 太陽・月・金星・火星・7ハウス・5ハウス・ドラゴンヘッドなどの配置から、「相談者様が無意識に放っている惹きつけの魅力」「本当に心が満たされる理想のパートナー像」「恋のすれ違いを防ぐ愛のコミュニケーション術」「恋に臆病になった時の心のほぐし方」を具体的に紐解いてください。
 3. 未来予測（2027年〜2029年など）についても、出会いのチャンス、関係が深まるタイミング、愛の試練を乗り越えて結ばれるドラマチックな転機として描き、最後に「いつでも私（ハルカ）に恋の作戦会議を話しかけてくださいね」という温かいメッセージを添えてください。`
+            },
+            custom: {
+                name: 'カスタム鑑定',
+                subtitle: 'オリジナル鑑定書',
+                btnColor: 'bg-custom hover:bg-custom-dark',
+                spinnerColor: 'text-custom',
+                systemPrompt: '' // 実行時にユーザー入力から動的に組み立てる
             }
         };
+
+        // カスタム鑑定のプリセットデータ
+        const CUSTOM_PRESETS = {
+            friend: {
+                sender: '星読みギフト（〇〇より愛を込めて）',
+                subtitle: '大切なあなたへ贈る星のメッセージ',
+                tone: '仲の良い大切なお友達にプレゼントする特別な鑑定書として、堅苦しさをなくした温かく親しみやすい文体（優しいです・ます調）で執筆してください。相手がもともと持っている素晴らしい個性や魅力的な才能をたっぷり褒めて肯定し、「いつも応援しているよ」「あなたらしく輝いてね」という愛情とエールが伝わるギフトのような鑑定書にしてください。'
+            },
+            work: {
+                sender: 'キャリア＆天職アストロロジー',
+                subtitle: 'あなたの才能と使命を最大限に活かす設計図',
+                tone: 'プロフェッショナルで知的、かつ力強く背中を押す文体（です・ます調）で執筆してください。すべての天体とサビアンシンボルを「仕事・天職・社会的な強み・適職・金運・成功のタイミング」というビジネスと自己実現の視点から実践的に読み解き、具体的な行動指針を提示してください。'
+            },
+            healing: {
+                sender: '星と魂の聖域（サンクチュアリ）',
+                subtitle: '魂の記憶と本来の輝きを思い出すリーディング',
+                tone: '神秘的で詩的、魂の奥深くに静かに響くような癒やしの文体（です・ます調）で執筆してください。生まれる前に魂が決めてきたブループリント（青写真）や、潜在意識のテーマ、スピリチュアルな直感力を中心に紐解き、読むだけで心が浄化されるような深いメッセージにしてください。'
+            }
+        };
+
+        // カスタムプリセット適用関数
+        function applyCustomPreset(presetKey) {
+            const preset = CUSTOM_PRESETS[presetKey];
+            if (!preset) return;
+            document.getElementById('customSenderName').value = preset.sender;
+            document.getElementById('customSubTitle').value = preset.subtitle;
+            document.getElementById('customTonePrompt').value = preset.tone;
+            showToast('カスタム設定のテンプレートを反映しました', '🎨');
+        }
 
         // ==========================================
         // 初期化処理
@@ -488,10 +582,10 @@
 
             // カードの見た目リセット
             document.querySelectorAll('.salon-card').forEach(card => {
-                card.classList.remove('border-neroli', 'bg-neroli-light/60', 'border-ihane', 'bg-ihane-light/60', 'border-haruka', 'bg-haruka-light/60', 'shadow-sm');
+                card.classList.remove('border-neroli', 'bg-neroli-light/60', 'border-ihane', 'bg-ihane-light/60', 'border-haruka', 'bg-haruka-light/60', 'border-custom', 'bg-custom-light/60', 'shadow-sm');
                 card.classList.add('border-slate-200', 'bg-white');
                 const icon = card.querySelector('.check-icon');
-                icon.classList.remove('text-neroli', 'text-ihane', 'text-haruka');
+                icon.classList.remove('text-neroli', 'text-ihane', 'text-haruka', 'text-custom');
                 icon.classList.add('text-slate-300');
             });
 
@@ -502,6 +596,14 @@
             const activeIcon = activeCard.querySelector('.check-icon');
             activeIcon.classList.remove('text-slate-300');
             activeIcon.classList.add(`text-${salonKey}`);
+
+            // カスタム設定パネルの表示切替
+            const customPanel = document.getElementById('customSettingsPanel');
+            if (salonKey === 'custom') {
+                customPanel.classList.remove('hidden');
+            } else {
+                customPanel.classList.add('hidden');
+            }
 
             // 生成ボタンの色とテキスト更新
             const genBtn = document.getElementById('generateBtn');
@@ -622,6 +724,27 @@
 
             const clientNameInput = document.getElementById('clientName').value.trim();
             const config = SALON_CONFIGS[currentSalon];
+            
+            // カスタムモードの場合は入力欄から名前・サブタイトル・プロンプトを取得
+            let activeName = config.name;
+            let activeSubtitle = config.subtitle;
+            let activeSystemPrompt = config.systemPrompt;
+
+            if (currentSalon === 'custom') {
+                activeName = document.getElementById('customSenderName').value.trim() || 'オリジナル星読みギフト';
+                activeSubtitle = document.getElementById('customSubTitle').value.trim() || 'あなただけの星のメッセージ';
+                const customTone = document.getElementById('customTonePrompt').value.trim() || '温かく親しみやすい文体（です・ます調）で、その人の素晴らしい才能や魅力を丁寧に引き出してください。';
+                activeSystemPrompt = `あなたは「${activeName}（${activeSubtitle}）」の占星術ライターです。
+以下のユーザー指定の雰囲気・テーマ・口調の指示に忠実に従って、心のこもった本格占星術鑑定書を執筆してください。
+
+【ユーザー指定のスタイル・テーマ指示】
+${customTone}
+
+【基本ルール】
+・西洋占星術の専門知識（天体・サイン・ハウス・アスペクト・サビアンシンボル）を深く読み解きつつ、専門用語ばかりにならず、相談者様の心にスッと染み込むドラマチックで温かい文章にしてください。
+・第13ページ（特別処方箋）では、上記のテーマ・雰囲気にぴったり合った「特別な贈り物メッセージや日常で活かせる開運アクション・お守りワード」をたっぷりと綴ってください。`;
+            }
+
             const userApiKey = localStorage.getItem('gemini_user_api_key') || "";
             const apiKey = userApiKey; // 空文字の場合はランタイム環境が自動注入
 
@@ -629,6 +752,9 @@
             const loadingOverlay = document.getElementById('loadingOverlay');
             const generateBtn = document.getElementById('generateBtn');
             loadingOverlay.classList.remove('hidden');
+            generateBtn.disabled = true;
+            generateBtn.classList.add('opacity-60', 'cursor-not-allowed');
+
             // ページ構成とボリューム指示プロンプト（1ページ約800文字・Canva 13〜16ページ用）
             const commonFormattingPrompt = `
 【最重要：1ページ約800文字・Canva冊子（全14ページ構成・合計約10,500〜11,500文字）のレイアウト出力ルール】
@@ -641,7 +767,7 @@
 
 【出力構成（全14ページ・各ページ目安800文字）】
 === 【P.1】 表紙・プロローグ ===
-・サロン名「${config.name}（${config.subtitle}）」からのご挨拶
+・タイトル／送り主「${activeName}（${activeSubtitle}）」からのご挨拶
 ・相談者様のお名前${clientNameInput ? `（「${clientNameInput}」として呼びかけてください）` : '（データ内の表記を使用）'}への温かい導入メッセージと、この鑑定書に込めた想い（目安750〜800文字）
 
 === 【P.2】 第1章：魂の本質と持って生まれた才能 ①（太陽と水星が示すあなたの光） ===
@@ -682,12 +808,12 @@
 === 【P.12】 第3章：人生の主要なターニングポイント ③（3年目の節目・大いなる飛躍と実りの時） ===
 ・データ内の3年目（例：2029年頃）のトランジット（木星の調和や重なり、ノード軸の展開など）がもたらす大きな追い風と、才能や魅力を最大限に花開かせるためのアドバイスを解説（目安800文字）
 
-=== 【P.13】 特別処方箋：${config.name}からのスペシャルギフト ===
-・サロンの特色を最大限に活かした特別ページ（ネロリの小部屋なら「あなた専用のお守りアロマ処方＆深呼吸ワーク」、イハネなら「星の旋律と共鳴する開運サウンドメソッド」、ハルカなら「愛され力を最大限に引き出す恋のパーソナル作戦」）を、情景豊かにたっぷりと記述（目安800文字）
+=== 【P.13】 特別処方箋：${activeName}からのスペシャルギフト ===
+・サロンの特色・テーマを最大限に活かした特別ページ（ネロリの小部屋なら「あなた専用のお守りアロマ処方＆深呼吸ワーク」、イハネなら「星の旋律と共鳴する開運サウンドメソッド」、ハルカなら「愛され力を最大限に引き出す恋のパーソナル作戦」、カスタム鑑定なら「テーマに合わせた特別な応援メッセージ＆開運アクション」）を、情景豊かにたっぷりと記述（目安800文字）
 
 === 【P.14】 エピローグ：星々からの祝福のメッセージ ===
 ・鑑定書全体の総括と、サビアンシンボルや星の配置が示す相談者様の未来への温かいエール
-・署名：「${config.name}（${config.subtitle}）」（目安750〜800文字）
+・署名：「${activeName}（${activeSubtitle}）」（目安750〜800文字）
 
 ---
 【入力された鑑定データ】
@@ -699,7 +825,7 @@ ${astroData}
                     parts: [{ text: commonFormattingPrompt }]
                 }],
                 systemInstruction: {
-                    parts: [{ text: config.systemPrompt }]
+                    parts: [{ text: activeSystemPrompt }]
                 },
                 generationConfig: {
                     temperature: 0.78,
@@ -728,7 +854,7 @@ ${astroData}
 
                 document.getElementById('outputResult').value = cleanedText;
                 updateStats();
-                showToast(`「${config.name}」の鑑定書が完成しました！`, '✨');
+                showToast(`「${activeName}」の鑑定書が完成しました！`, '✨');
 
             } catch (error) {
                 console.error(error);
