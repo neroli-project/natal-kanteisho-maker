@@ -204,6 +204,12 @@
                         <button type="button" onclick="applyCustomPreset('friend')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
                             🎁 お友達へのギフト風
                         </button>
+                        <button type="button" onclick="applyCustomPreset('child')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
+                            🌱 お子様への応援パターン
+                        </button>
+                        <button type="button" onclick="applyCustomPreset('intimate')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
+                            💝 大事な人(親密)への贈り物
+                        </button>
                         <button type="button" onclick="applyCustomPreset('work')" class="text-xs bg-white hover:bg-custom hover:text-white text-custom-dark border border-custom/30 px-2.5 py-1 rounded-lg transition shadow-2xs">
                             💼 才能・天職特化風
                         </button>
@@ -225,6 +231,44 @@
                     <div class="md:col-span-3">
                         <label for="customTonePrompt" class="block text-xs font-bold text-slate-700 mb-1">文体・雰囲気・盛り込みたいテーマの指示</label>
                         <textarea id="customTonePrompt" rows="2" class="w-full px-3 py-2 text-xs border border-custom/30 rounded-xl bg-white focus:ring-2 focus:ring-custom outline-none resize-none" placeholder="例：仲の良い友達に語りかけるような温かく親しみやすい口調（です・ます調をベースにしつつ堅苦しくない表現）で、その人の素晴らしい才能や魅力をたくさん褒めて応援する内容にしてください。">仲の良い大切なお友達にプレゼントする特別な鑑定書として、堅苦しさをなくした温かく親しみやすい文体（優しいです・ます調）で執筆してください。相手がもともと持っている素晴らしい個性や魅力的な才能をたっぷり褒めて肯定し、「いつも応援しているよ」「あなたらしく輝いてね」という愛情とエールが伝わるギフトのような鑑定書にしてください。</textarea>
+                    </div>
+
+                    <!-- ページ構成（切り取り）カスタマイズ -->
+                    <div class="md:col-span-3 pt-3 border-t border-custom/20">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label class="block text-xs font-bold text-slate-700">
+                                📑 出力するページの選択（一部だけ切り取って作成したい時にチェックを外してください）
+                            </label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="selectCustomPages('all')" class="text-[11px] bg-white hover:bg-custom hover:text-white text-slate-700 border border-slate-300 px-2 py-0.5 rounded-md transition">全選択</button>
+                                <button type="button" onclick="selectCustomPages('natal')" class="text-[11px] bg-white hover:bg-custom hover:text-white text-slate-700 border border-slate-300 px-2 py-0.5 rounded-md transition">✨ ネイタル(本質)のみ</button>
+                                <button type="button" onclick="selectCustomPages('progress')" class="text-[11px] bg-white hover:bg-custom hover:text-white text-slate-700 border border-slate-300 px-2 py-0.5 rounded-md transition">🌱 現在の内面のみ</button>
+                                <button type="button" onclick="selectCustomPages('transit')" class="text-[11px] bg-white hover:bg-custom hover:text-white text-slate-700 border border-slate-300 px-2 py-0.5 rounded-md transition">🔮 未来予測のみ</button>
+                            </div>
+                        </div>
+
+                        <!-- 未来予測（ターニングポイント）のページ数・年数指定オプション -->
+                        <div class="mb-2.5 bg-purple-100/70 border border-custom/25 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center space-x-1.5 text-xs text-custom-dark font-bold">
+                                <span>⏳ 未来予測（ターニングポイント）のページ配分：</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <select id="transitPageCountSelect" onchange="updateTransitPageTemplate()" class="text-xs bg-white border border-custom/40 text-slate-800 rounded-lg px-2.5 py-1 font-medium focus:ring-2 focus:ring-custom outline-none">
+                                    <option value="3">標準：3ページ構成（1年1P × 3年分）</option>
+                                    <option value="5" selected>5年分じっくり：5ページ構成（1年1P × 5年分）</option>
+                                    <option value="6">3年分を超詳細に：6ページ構成（1年2P × 3年分）</option>
+                                    <option value="8">8年分ロング予測：8ページ構成（1年1P × 8年分）</option>
+                                    <option value="10">10年分大ボリューム：10ページ構成（1年1P × 10年分）</option>
+                                </select>
+                                <button type="button" onclick="applyTransitOnlyPreset()" class="text-[11px] bg-custom hover:bg-custom-dark text-white font-bold px-2.5 py-1 rounded-lg transition shadow-2xs">
+                                    未来予測だけで冊子を作る
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="customPageCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 bg-white/80 p-3 rounded-xl border border-custom/20 max-h-48 overflow-y-auto text-xs">
+                            <!-- JSで自動生成 -->
+                        </div>
                     </div>
                 </div>
             </div>
@@ -525,37 +569,229 @@
 親しみやすさとプロフェッショナルな洞察力を兼ね備えた、心にスッと染み込む温かくドラマチックな文体（です・ます調）で執筆してください。
 
 【絶対的なトーン＆マナー】
-1. すべての項目において**「恋愛・パートナーシップ・愛し愛される喜び」**を軸にリーディングを展開してください。
-2. 太陽・月・金星・火星・7ハウス・5ハウス・ドラゴンヘッドなどの配置から、「相談者様が無意識に放っている惹きつけの魅力」「本当に心が満たされる理想のパートナー像」「恋のすれ違いを防ぐ愛のコミュニケーション術」「恋に臆病になった時の心のほぐし方」を具体的に紐解いてください。
-3. 未来予測（2027年〜2029年など）についても、出会いのチャンス、関係が深まるタイミング、愛の試練を乗り越えて結ばれるドラマチックな転機として描き、最後に「いつでも私（ハルカ）に恋の作戦会議を話しかけてくださいね」という温かいメッセージを添えてください。`
+1. すべての星の配置（太陽・月・水星・金星・火星・アスペクト・プログレス・トランジット）を**「恋愛・パートナーシップ・愛される魅力・運命の出会い・心の絆」**の視点と深く結びつけて読み解いてください。
+2. 「あなたの金星と火星はこんな素敵な恋を引き寄せる力があるよ」「この時期は恋のステージが大きく動くタイミングだよ」と、読んでいるだけで恋がしたくなり、自分自身の女性性・魅力に自信が持てるような表現を心がけてください。
+3. 巻末の特別処方箋ページでは、ハルカからのパーソナルな恋愛アドバイス（愛されコミュニケーション術や恋の引き寄せアクション）をたっぷりと綴ってください。`
             },
             custom: {
                 name: 'カスタム鑑定',
-                subtitle: 'オリジナル鑑定書',
+                subtitle: 'オリジナル・ギフト鑑定',
                 btnColor: 'bg-custom hover:bg-custom-dark',
                 spinnerColor: 'text-custom',
-                systemPrompt: '' // 実行時にユーザー入力から動的に組み立てる
+                systemPrompt: ''
             }
         };
 
-        // カスタム鑑定のプリセットデータ
+        // カスタム鑑定のプリセット定義
         const CUSTOM_PRESETS = {
             friend: {
                 sender: '星読みギフト（〇〇より愛を込めて）',
                 subtitle: '大切なあなたへ贈る星のメッセージ',
                 tone: '仲の良い大切なお友達にプレゼントする特別な鑑定書として、堅苦しさをなくした温かく親しみやすい文体（優しいです・ます調）で執筆してください。相手がもともと持っている素晴らしい個性や魅力的な才能をたっぷり褒めて肯定し、「いつも応援しているよ」「あなたらしく輝いてね」という愛情とエールが伝わるギフトのような鑑定書にしてください。'
             },
+            child: {
+                sender: 'あなただけの星の応援ブック',
+                subtitle: '生まれてきてくれてありがとう・未来へ羽ばたくキミへ',
+                tone: '大切なお子様（またはお子様を見守るご家族）に向けて、難しい専門用語をかみ砕き、その子だけの素敵な個性や才能をたっぷりと褒めて伸ばす、温かく希望に満ちた応援メッセージとして執筆してください。「キミにはこんな素晴らしい宝物があるんだよ」「そのままのキミで大丈夫、未来はワクワクでいっぱいだよ」と自己肯定感を育む優しい文体（です・ます調）にしてください。'
+            },
+            intimate: {
+                sender: '大切なあなたへ贈る星のラブレター',
+                subtitle: '深い感謝と愛を込めて・ふたりの絆とあなたの輝き',
+                tone: 'パートナーやご家族、心から信頼する特別な存在に向けて、深い愛情と感謝、そして「出会えて本当に良かった」「これからもずっと一番の味方だよ」という親密な絆を伝える、心に深く響くラブレターのような鑑定書として執筆してください。相手の尊さや愛おしさを丁寧に言葉にし、読んだ瞬間に心が温かさで満たされる文体（です・ます調）にしてください。'
+            },
             work: {
                 sender: 'キャリア＆天職アストロロジー',
-                subtitle: 'あなたの才能と使命を最大限に活かす設計図',
-                tone: 'プロフェッショナルで知的、かつ力強く背中を押す文体（です・ます調）で執筆してください。すべての天体とサビアンシンボルを「仕事・天職・社会的な強み・適職・金運・成功のタイミング」というビジネスと自己実現の視点から実践的に読み解き、具体的な行動指針を提示してください。'
+                subtitle: 'あなたの才能を最大限に開花させる成功の設計図',
+                tone: 'お仕事・天職・ライフワークの実現に焦点を当て、プロフェッショナルでありながら力強く背中を押す文体（です・ます調）で執筆してください。生まれ持った強みや武器、社会で輝くポジション、そしてチャンスを掴むタイミングを具体的かつ実践的に読み解いてください。'
             },
             healing: {
-                sender: '星と魂の聖域（サンクチュアリ）',
-                subtitle: '魂の記憶と本来の輝きを思い出すリーディング',
-                tone: '神秘的で詩的、魂の奥深くに静かに響くような癒やしの文体（です・ます調）で執筆してください。生まれる前に魂が決めてきたブループリント（青写真）や、潜在意識のテーマ、スピリチュアルな直感力を中心に紐解き、読むだけで心が浄化されるような深いメッセージにしてください。'
+                sender: 'ソウル・ブルーム星読みサロン',
+                subtitle: '魂の青写真と癒やしのメッセージ',
+                tone: '魂の成長・直感・精神的な癒やしに焦点を当てた、神秘的で静謐な美しさのある文体（です・ます調）で執筆してください。今世で魂が選んだテーマや、心の奥底にある静かな光に優しく光を当てるリーディングを行ってください。'
             }
         };
+
+        // 全14ページのマスター構成定義（ベース）
+        const BASE_PAGE_TEMPLATES = [
+            {
+                id: 'p1',
+                category: 'intro',
+                shortLabel: '表紙・プロローグ',
+                title: '表紙・プロローグ',
+                instruction: '・タイトル／送り主「{{ACTIVE_NAME}}（{{ACTIVE_SUBTITLE}}）」からのご挨拶\n・相談者様のお名前{{CLIENT_NAME_RULE}}への温かい導入メッセージと、この鑑定書に込めた想い（目安750〜800文字）'
+            },
+            {
+                id: 'p2',
+                category: 'natal',
+                shortLabel: '第1章① 太陽と水星（本質と知性）',
+                title: '第1章：魂の本質と持って生まれた才能 ①（太陽と水星が示すあなたの光）',
+                instruction: '・太陽（人生のメインテーマ・ハウス・サビアンシンボル）の情景と象徴をじっくり紐解き、本質的な輝きと個性を抽出\n・水星（知性・言葉・心の守り方・サビアンシンボル）の象徴と、言葉や思考に宿る独自の才能を丁寧に解説（目安800文字）'
+            },
+            {
+                id: 'p3',
+                category: 'natal',
+                shortLabel: '第1章② 月と金星（心と魅力）',
+                title: '第1章：魂の本質と持って生まれた才能 ②（月と金星が示す心の安心感と魅力）',
+                instruction: '・月（素の自分・感情・心の居場所・サビアンシンボル）の情景から、心がほっと落ち着く条件と感情の豊かさを深掘り\n・金星（愛される喜び・感性・サビアンシンボル）の象徴から、自然と人を惹きつける魅力や美意識・価値観の宝庫を解説（目安800文字）'
+            },
+            {
+                id: 'p4',
+                category: 'natal',
+                shortLabel: '第1章③ 火星と木星（情熱と幸運）',
+                title: '第1章：魂の本質と持って生まれた才能 ③（火星と木星が広げる情熱と幸運の扉）',
+                instruction: '・火星（行動力・情熱の源・サビアンシンボル）の情景から、内なるエネルギーが燃え上がるスイッチと自己表現の個性を解説\n・木星（人生の拡大・幸運のありか・サビアンシンボル）の象徴から、チャンスを広げ、可能性を花開かせる鍵をじっくり記述（目安800文字）'
+            },
+            {
+                id: 'p5',
+                category: 'natal',
+                shortLabel: '第1章④ 土星・外惑星（智慧と使命）',
+                title: '第1章：魂の本質と持って生まれた才能 ④（土星・外惑星が授ける深い智慧と使命）',
+                instruction: '・土星（乗り越える力・成熟・サビアンシンボル）と、天王星・海王星・冥王星（時代を超えた洞察力・直感・変容の力と各サビアンシンボル）を丁寧に読み解き、人生の深みと唯一無二の資質を解説（目安800文字）'
+            },
+            {
+                id: 'p6',
+                category: 'natal',
+                shortLabel: '第1章⑤ ドラゴンヘッド＆テイル',
+                title: '第1章：魂の本質と持って生まれた才能 ⑤（ドラゴンヘッド＆テイルが示す今世の物語）',
+                instruction: '・ドラゴンテイル（過去から受け継いだ得意分野・サビアンシンボル）の豊かな土台と、手放して軽やかになるポイント\n・ドラゴンヘッド（今世で魂が向かうワクワクする未来・サビアンシンボル）の情景から、これから引き出せる新しい才能と成長の方向性を解説（目安800文字）'
+            },
+            {
+                id: 'p7',
+                category: 'natal',
+                shortLabel: '第1章⑥ アスペクトの調和',
+                title: '第1章：魂の本質と持って生まれた才能 ⑥（天体のアスペクトが織りなす才能のハーモニー）',
+                instruction: '・ネイタルの調和アスペクト（トライン・セクスタイル）がもたらす自然なギフトと、ハードアスペクト（スクエア・オポジション）やノード軸の緊張が磨く深い人間力・突破力を解説し、第1章の総括を綴る（目安800文字）'
+            },
+            {
+                id: 'p8',
+                category: 'progress',
+                shortLabel: '第2章① P太陽・P月（今の心の季節）',
+                title: '第2章：現在進行形の内面テーマ ①（プログレスの太陽と月が照らす「今の心の季節」）',
+                instruction: '・プログレス太陽（人生の現在のテーマ・サビアンシンボルの情景と意味）をじっくり解説し、今育てていくべき大切なテーマを紐解く\n・プログレス月（約2年半ごとの心の周期・現在のメンタル準備期・サビアンシンボルの意味）から、今の心の動きと過ごし方のポイントを解説（目安800文字）'
+            },
+            {
+                id: 'p9',
+                category: 'progress',
+                shortLabel: '第2章② P水星・P金星（思考と愛）',
+                title: '第2章：現在進行形の内面テーマ ②（プログレスの水星と金星が示す思考と愛の変化）',
+                instruction: '・プログレス水星（今の興味・思考の視点・サビアンシンボル）とプログレス金星（今の価値観・愛の表現・サビアンシンボル）の象徴を深く読み解き、内面で起きている静かな変化と「今この時期を心地よく過ごすための実践ヒント」を解説（目安800文字）'
+            },
+            {
+                id: 'p13',
+                category: 'special',
+                shortLabel: '特別処方箋（スペシャルギフト）',
+                title: '特別処方箋：{{ACTIVE_NAME}}からのスペシャルギフト',
+                instruction: '・サロンの特色・テーマを最大限に活かした特別ページ（ネロリの小部屋なら「あなた専用のお守りアロマ処方＆深呼吸ワーク」、イハネなら「星の旋律と共鳴する開運サウンドメソッド」、ハルカなら「愛され力を最大限に引き出す恋のパーソナル作戦」、カスタム鑑定なら「テーマに合わせた特別な応援メッセージ＆開運アクション」）を、情景豊かにたっぷりと記述（目安800文字）'
+            },
+            {
+                id: 'p14',
+                category: 'outro',
+                shortLabel: 'エピローグ（祝福のメッセージ）',
+                title: 'エピローグ：星々からの祝福のメッセージ',
+                instruction: '・鑑定書全体の総括と、サビアンシンボルや星の配置が示す相談者様の未来への温かいエール\n・署名：「{{ACTIVE_NAME}}（{{ACTIVE_SUBTITLE}}）」（目安750〜800文字）'
+            }
+        ];
+
+        // 動的に組み立てられる現在のページテンプレート一覧
+        let MASTER_PAGE_TEMPLATES = [];
+
+        // 未来予測（ターニングポイント）のページ数に応じたテンプレート生成
+        function buildPageTemplates(transitPagesCount = 3) {
+            const circledNumbers = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+            const transitPages = [];
+
+            for (let i = 0; i < transitPagesCount; i++) {
+                const numLabel = circledNumbers[i] || `(${i + 1})`;
+                let shortLabel = `未来予測${numLabel} ターニングポイント（${i + 1}年目）`;
+                let title = `未来のターニングポイント ${numLabel}（${i + 1}年目の節目と星からのメッセージ）`;
+                let instruction = `・入力データ内の${i + 1}年目のトランジット（木星・土星・天王星・海王星・冥王星・ドラゴンヘッド／テイルの節目など）を季節・月ごとに丁寧に追い、チャンスの活かし方や転換期の乗り越え方をドラマチックに解説（もしデータの年数が少ない場合は、ネイタルチャートと宇宙の周期から導き出される${i + 1}年目の成長テーマと行動指針を豊かに補って記述すること）（目安800文字）`;
+
+                if (transitPagesCount === 6) {
+                    const yearIndex = Math.floor(i / 2) + 1;
+                    const halfLabel = i % 2 === 0 ? '上半期（1月〜6月頃）' : '下半期（7月〜12月頃）';
+                    shortLabel = `未来予測${numLabel} ${yearIndex}年目・${halfLabel}`;
+                    title = `未来のターニングポイント ${numLabel}（${yearIndex}年目・${halfLabel}の星模様）`;
+                    instruction = `・入力データ内の${yearIndex}年目の【${halfLabel}】に集中するトランジットの動きを1つずつ深掘りし、心の変化、人間関係・仕事・愛のチャンス、具体的な開運アクションを贅沢に解説（目安800文字）`;
+                }
+
+                transitPages.push({
+                    id: `transit_${i + 1}`,
+                    category: 'transit',
+                    shortLabel,
+                    title,
+                    instruction
+                });
+            }
+
+            // p1〜p9 + transitPages + p13, p14 の順に結合
+            const beforeTransit = BASE_PAGE_TEMPLATES.filter(p => ['intro', 'natal', 'progress'].includes(p.category));
+            const afterTransit = BASE_PAGE_TEMPLATES.filter(p => ['special', 'outro'].includes(p.category));
+            MASTER_PAGE_TEMPLATES = [...beforeTransit, ...transitPages, ...afterTransit];
+        }
+
+        // セレクトボックス変更時にチェックボックス一覧を再描画（既存のチェック状態はできるだけ維持）
+        function updateTransitPageTemplate() {
+            const count = parseInt(document.getElementById('transitPageCountSelect')?.value || '5', 10);
+            const prevChecked = new Set(Array.from(document.querySelectorAll('.custom-page-cb:checked')).map(cb => cb.value));
+            const hadAnyChecked = prevChecked.size > 0;
+
+            buildPageTemplates(count);
+            renderCustomPageCheckboxes(hadAnyChecked ? prevChecked : null);
+            showToast(`未来予測を「${count}ページ構成」に切り替えました`, '⏳');
+        }
+
+        // 「未来予測だけで冊子を作る」ワンクリックボタン
+        function applyTransitOnlyPreset() {
+            const count = parseInt(document.getElementById('transitPageCountSelect')?.value || '5', 10);
+            buildPageTemplates(count);
+            renderCustomPageCheckboxes();
+            selectCustomPages('transit');
+            showToast(`「表紙＋未来予測(${count}P)＋エピローグ」の専用構成をセットしました！`, '🔮');
+        }
+
+        // チェックボックスUIの生成
+        function renderCustomPageCheckboxes(prevCheckedSet = null) {
+            const container = document.getElementById('customPageCheckboxes');
+            if (!container) return;
+            container.innerHTML = MASTER_PAGE_TEMPLATES.map((page, idx) => {
+                // 新しく増えたtransit_XはデフォルトでON（または前の状態を維持）
+                const isChecked = !prevCheckedSet
+                    ? true
+                    : (prevCheckedSet.has(page.id) || (page.category === 'transit' && Array.from(prevCheckedSet).some(id => id.startsWith('transit_'))));
+                return `
+                <label class="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-custom-light/60 cursor-pointer select-none">
+                    <input type="checkbox" value="${page.id}" ${isChecked ? 'checked' : ''} class="custom-page-cb rounded text-custom focus:ring-custom border-slate-300">
+                    <span class="text-slate-700 truncate" title="${page.shortLabel}">${idx + 1}. ${page.shortLabel}</span>
+                </label>
+            `;
+            }).join('');
+        }
+
+        // クイックページ選択ボタンの処理
+        function selectCustomPages(mode) {
+            const checkboxes = document.querySelectorAll('.custom-page-cb');
+            checkboxes.forEach(cb => {
+                const page = MASTER_PAGE_TEMPLATES.find(p => p.id === cb.value);
+                if (!page) return;
+                if (mode === 'all') {
+                    cb.checked = true;
+                } else if (mode === 'natal') {
+                    cb.checked = ['intro', 'natal', 'outro'].includes(page.category);
+                } else if (mode === 'progress') {
+                    cb.checked = ['intro', 'progress', 'outro'].includes(page.category);
+                } else if (mode === 'transit') {
+                    cb.checked = ['intro', 'transit', 'outro'].includes(page.category);
+                }
+            });
+            const totalChecked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const labelMap = {
+                all: `全${totalChecked}ページを選択しました`,
+                natal: `表紙＋ネイタル（本質）＋エピローグ（全${totalChecked}P）を選択しました`,
+                progress: `表紙＋現在の内面（プログレス）＋エピローグ（全${totalChecked}P）を選択しました`,
+                transit: `表紙＋未来予測（ターニングポイント）＋エピローグ（全${totalChecked}P）を選択しました`
+            };
+            showToast(labelMap[mode] || 'ページ構成を変更しました', '📑');
+        }
 
         // カスタムプリセット適用関数
         function applyCustomPreset(presetKey) {
@@ -573,6 +809,8 @@
         window.onload = function() {
             loadSampleData();
             checkApiStatus();
+            buildPageTemplates(5);
+            renderCustomPageCheckboxes();
         };
 
         // サロン選択の切り替え
@@ -597,12 +835,16 @@
             activeIcon.classList.remove('text-slate-300');
             activeIcon.classList.add(`text-${salonKey}`);
 
-            // カスタム設定パネルの表示切替
+            // カスタム設定パネルの表示切替（標準サロン選択時は3ページ構成に戻す）
             const customPanel = document.getElementById('customSettingsPanel');
             if (salonKey === 'custom') {
                 customPanel.classList.remove('hidden');
+                const count = parseInt(document.getElementById('transitPageCountSelect')?.value || '5', 10);
+                buildPageTemplates(count);
+                renderCustomPageCheckboxes();
             } else {
                 customPanel.classList.add('hidden');
+                buildPageTemplates(3);
             }
 
             // 生成ボタンの色とテキスト更新
@@ -755,65 +997,47 @@ ${customTone}
             generateBtn.disabled = true;
             generateBtn.classList.add('opacity-60', 'cursor-not-allowed');
 
-            // ページ構成とボリューム指示プロンプト（1ページ約800文字・Canva 13〜16ページ用）
+            // 出力対象ページの決定（カスタム鑑定時はチェックされたページのみ抽出＆連番振り直し）
+            let targetPages = MASTER_PAGE_TEMPLATES;
+            if (currentSalon === 'custom') {
+                const checkedIds = Array.from(document.querySelectorAll('.custom-page-cb:checked')).map(cb => cb.value);
+                if (checkedIds.length === 0) {
+                    showToast('出力するページを1つ以上選択してください', '⚠️');
+                    loadingOverlay.classList.add('hidden');
+                    generateBtn.disabled = false;
+                    generateBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+                    return;
+                }
+                targetPages = MASTER_PAGE_TEMPLATES.filter(p => checkedIds.includes(p.id));
+            }
+
+            const totalPageCount = targetPages.length;
+            const clientNameRule = clientNameInput ? `（「${clientNameInput}」として呼びかけてください）` : '（データ内の表記を使用）';
+
+            const pageStructureText = targetPages.map((page, index) => {
+                const pageNum = index + 1;
+                const formattedTitle = page.title
+                    .replace(/\{\{ACTIVE_NAME\}\}/g, activeName)
+                    .replace(/\{\{ACTIVE_SUBTITLE\}\}/g, activeSubtitle);
+                const formattedInstruction = page.instruction
+                    .replace(/\{\{ACTIVE_NAME\}\}/g, activeName)
+                    .replace(/\{\{ACTIVE_SUBTITLE\}\}/g, activeSubtitle)
+                    .replace(/\{\{CLIENT_NAME_RULE\}\}/g, clientNameRule);
+                return `=== 【P.${pageNum}】 ${formattedTitle} ===\n${formattedInstruction}`;
+            }).join('\n\n');
+
+            // ページ構成とボリューム指示プロンプト（1ページ約800文字・Canva用）
             const commonFormattingPrompt = `
-【最重要：1ページ約800文字・Canva冊子（全14ページ構成・合計約10,500〜11,500文字）のレイアウト出力ルール】
-この鑑定書は、Canvaのデザインテンプレートに1ページずつ流し込んで「全13〜16ページの本格的な冊子（PDF）」としてお客様にお渡しします。
+【最重要：1ページ約800文字・Canva冊子（全${totalPageCount}ページ構成・合計約${totalPageCount * 800}文字）のレイアウト出力ルール】
+この鑑定書は、Canvaのデザインテンプレートに1ページずつ流し込んで「全${totalPageCount}ページの本格的な冊子（PDF）」としてお客様にお渡しします。
 ネイタルチャートやプログレス、トランジット、そして何より「サビアンシンボル」が描き出す情景や象徴の意味をじっくり掘り下げ、相談者様ならではの個性・隠れた才能・魅力・引き出せる可能性を丁寧に紡ぎ出してください。
 
-必ず以下の【ページ区切りフォーマット】を厳守し、**各ページあたり約750〜850文字（目安800文字）**の重厚で読み応えのある文章量で、全14ページ構成（P.1〜P.14）として出力してください。文字数が不足しないよう、情景描写・サビアンシンボルの象徴解説・日常への落とし込みを豊かに記述してください。
+必ず以下の【ページ区切りフォーマット】を厳守し、**各ページあたり約750〜850文字（目安800文字）**の重厚で読み応えのある文章量で、全${totalPageCount}ページ構成（P.1〜P.${totalPageCount}）として出力してください。文字数が不足しないよう、情景描写・サビアンシンボルの象徴解説・日常への落とし込みを豊かに記述してください。
 
 ※Markdownの「**」や「##」などの記号はCanvaに貼り付けた際に邪魔になるため、できる限り使わず、【 】や「 」、・（中黒）、改行を使って美しく読みやすく整形してください。
 
-【出力構成（全14ページ・各ページ目安800文字）】
-=== 【P.1】 表紙・プロローグ ===
-・タイトル／送り主「${activeName}（${activeSubtitle}）」からのご挨拶
-・相談者様のお名前${clientNameInput ? `（「${clientNameInput}」として呼びかけてください）` : '（データ内の表記を使用）'}への温かい導入メッセージと、この鑑定書に込めた想い（目安750〜800文字）
-
-=== 【P.2】 第1章：魂の本質と持って生まれた才能 ①（太陽と水星が示すあなたの光） ===
-・太陽（人生のメインテーマ・ハウス・サビアンシンボル）の情景と象徴をじっくり紐解き、本質的な輝きと個性を抽出
-・水星（知性・言葉・心の守り方・サビアンシンボル）の象徴と、言葉や思考に宿る独自の才能を丁寧に解説（目安800文字）
-
-=== 【P.3】 第1章：魂の本質と持って生まれた才能 ②（月と金星が示す心の安心感と魅力） ===
-・月（素の自分・感情・心の居場所・サビアンシンボル）の情景から、心がほっと落ち着く条件と感情の豊かさを深掘り
-・金星（愛される喜び・感性・サビアンシンボル）の象徴から、自然と人を惹きつける魅力や美意識・価値観の宝庫を解説（目安800文字）
-
-=== 【P.4】 第1章：魂の本質と持って生まれた才能 ③（火星と木星が広げる情熱と幸運の扉） ===
-・火星（行動力・情熱の源・サビアンシンボル）の情景から、内なるエネルギーが燃え上がるスイッチと自己表現の個性を解説
-・木星（人生の拡大・幸運のありか・サビアンシンボル）の象徴から、チャンスを広げ、可能性を花開かせる鍵をじっくり記述（目安800文字）
-
-=== 【P.5】 第1章：魂の本質と持って生まれた才能 ④（土星・外惑星が授ける深い智慧と使命） ===
-・土星（乗り越える力・成熟・サビアンシンボル）と、天王星・海王星・冥王星（時代を超えた洞察力・直感・変容の力と各サビアンシンボル）を丁寧に読み解き、人生の深みと唯一無二の資質を解説（目安800文字）
-
-=== 【P.6】 第1章：魂の本質と持って生まれた才能 ⑤（ドラゴンヘッド＆テイルが示す今世の物語） ===
-・ドラゴンテイル（過去から受け継いだ得意分野・サビアンシンボル）の豊かな土台と、手放して軽やかになるポイント
-・ドラゴンヘッド（今世で魂が向かうワクワクする未来・サビアンシンボル）の情景から、これから引き出せる新しい才能と成長の方向性を解説（目安800文字）
-
-=== 【P.7】 第1章：魂の本質と持って生まれた才能 ⑥（天体のアスペクトが織りなす才能のハーモニー） ===
-・ネイタルの調和アスペクト（トライン・セクスタイル）がもたらす自然なギフトと、ハードアスペクト（スクエア・オポジション）やノード軸の緊張が磨く深い人間力・突破力を解説し、第1章の総括を綴る（目安800文字）
-
-=== 【P.8】 第2章：現在進行形の内面テーマ ①（プログレスの太陽と月が照らす「今の心の季節」） ===
-・プログレス太陽（人生の現在のテーマ・サビアンシンボルの情景と意味）をじっくり解説し、今育てていくべき大切なテーマを紐解く
-・プログレス月（約2年半ごとの心の周期・現在のメンタル準備期・サビアンシンボルの意味）から、今の心の動きと過ごし方のポイントを解説（目安800文字）
-
-=== 【P.9】 第2章：現在進行形の内面テーマ ②（プログレスの水星と金星が示す思考と愛の変化） ===
-・プログレス水星（今の興味・思考の視点・サビアンシンボル）とプログレス金星（今の価値観・愛の表現・サビアンシンボル）の象徴を深く読み解き、内面で起きている静かな変化と「今この時期を心地よく過ごすための実践ヒント」を解説（目安800文字）
-
-=== 【P.10】 第3章：人生の主要なターニングポイント ①（1年目の節目と星からのメッセージ） ===
-・データ内の最初の年（例：2027年頃）のトランジット（木星・土星・天王星・海王星など）の流れを季節ごとに丁寧に追い、チャンスの活かし方や揺らぎやすい時期の乗り越え方をドラマチックに解説（目安800文字）
-
-=== 【P.11】 第3章：人生の主要なターニングポイント ②（2年目の節目・手放しと再構築のドラマ） ===
-・データ内の2年目（例：2028年頃）のトランジット（土星やドラゴンヘッド／テイルの節目、木星や海王星の影響など）がもたらす重要な転換期と、新しい土台を築くための具体的なアドバイスを解説（目安800文字）
-
-=== 【P.12】 第3章：人生の主要なターニングポイント ③（3年目の節目・大いなる飛躍と実りの時） ===
-・データ内の3年目（例：2029年頃）のトランジット（木星の調和や重なり、ノード軸の展開など）がもたらす大きな追い風と、才能や魅力を最大限に花開かせるためのアドバイスを解説（目安800文字）
-
-=== 【P.13】 特別処方箋：${activeName}からのスペシャルギフト ===
-・サロンの特色・テーマを最大限に活かした特別ページ（ネロリの小部屋なら「あなた専用のお守りアロマ処方＆深呼吸ワーク」、イハネなら「星の旋律と共鳴する開運サウンドメソッド」、ハルカなら「愛され力を最大限に引き出す恋のパーソナル作戦」、カスタム鑑定なら「テーマに合わせた特別な応援メッセージ＆開運アクション」）を、情景豊かにたっぷりと記述（目安800文字）
-
-=== 【P.14】 エピローグ：星々からの祝福のメッセージ ===
-・鑑定書全体の総括と、サビアンシンボルや星の配置が示す相談者様の未来への温かいエール
-・署名：「${activeName}（${activeSubtitle}）」（目安750〜800文字）
+【出力構成（全${totalPageCount}ページ・各ページ目安800文字）】
+${pageStructureText}
 
 ---
 【入力された鑑定データ】
